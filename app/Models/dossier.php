@@ -16,7 +16,10 @@ class Dossier extends Authenticatable implements MustVerifyEmailContract
     use HasFactory, MustVerifyEmail, Notifiable;
 
     protected $table = 'dossiers';
-
+protected $casts = [
+     'documents_a_modifier' => 'array',
+    'modification_autorisee' => 'boolean',
+];
     protected $fillable = [
         'NumDossier',
         'Nom',

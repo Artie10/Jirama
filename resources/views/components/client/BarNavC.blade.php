@@ -20,10 +20,7 @@
             <span>Suivi de dossier et modification</span>
         </a>
 
-        <a href="{{ route('demande.create') }}"
-            class="nav-item {{ request()->routeIs('demande.create') ? 'active' : '' }}">
-            <span>Nouvelle demande</span>
-        </a>
+
 
         <a href="{{ route('technicien') }}" class="nav-item {{ request()->routeIs('technicien') ? 'active' : '' }}">
             <span>Maître mesure</span>

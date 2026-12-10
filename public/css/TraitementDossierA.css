@@ -1747,3 +1747,286 @@ body {
         gap: 0.5rem;
     }
 }
+.vr-btn--danger {
+    background: #dc2626;
+    color: #fff;
+    border: 1px solid #dc2626;
+}
+.vr-btn--danger:hover {
+    background: #b91c1c;
+}
+
+.vr-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+.vr-modal[hidden] {
+    display: none;
+}
+.vr-modal__box {
+    background: #fff;
+    border-radius: 16px;
+    padding: 24px;
+    width: min(480px, 92vw);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.vr-modal__head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #dc2626;
+}
+.vr-modal__label {
+    font-weight: 600;
+    font-size: 14px;
+}
+.vr-modal__box textarea {
+    width: 100%;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 10px;
+    font-family: inherit;
+    resize: vertical;
+}
+.vr-modal__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+/* FENÊTRE DE RÉGULARISATION */
+
+.regularisation-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.regularisation-modal.active {
+    display: flex;
+}
+
+.regularisation-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(10, 20, 35, 0.65);
+    backdrop-filter: blur(3px);
+}
+
+.regularisation-contenu {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 620px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 26px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+}
+
+.regularisation-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.regularisation-surtitre {
+    color: #f07824;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.regularisation-header h2 {
+    margin: 7px 0;
+    color: #102b49;
+    font-size: 21px;
+}
+
+.regularisation-header p {
+    margin: 0;
+    color: #687586;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.regularisation-fermer {
+    border: none;
+    background: #f1f3f6;
+    color: #34445a;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    font-size: 25px;
+    cursor: pointer;
+}
+
+.regularisation-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #eef5ff;
+    color: #24538b;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 12px;
+    margin-bottom: 17px;
+}
+
+.regularisation-info span {
+    font-size: 20px;
+}
+
+.regularisation-liste {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.regularisation-item {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 13px;
+    border: 1px solid #e2e6ec;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.regularisation-item:hover {
+    background: #f5f8fc;
+    border-color: #9bb9dc;
+}
+
+.regularisation-item:has(input:checked) {
+    background: #eef5ff;
+    border-color: #2864a6;
+}
+
+.regularisation-item input {
+    width: 17px;
+    height: 17px;
+    accent-color: #1765ad;
+    cursor: pointer;
+}
+
+.regularisation-item > span.material-symbols-outlined {
+    color: #2864a6;
+    font-size: 23px;
+}
+
+.regularisation-description {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.regularisation-description strong {
+    color: #18324f;
+    font-size: 13px;
+}
+
+.regularisation-description small {
+    color: #788494;
+    font-size: 11px;
+}
+
+.regularisation-erreur {
+    display: none;
+    color: #bd3030;
+    font-size: 12px;
+    margin-top: 12px;
+}
+
+.regularisation-erreur.active {
+    display: block;
+}
+
+.regularisation-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 24px;
+    padding-top: 17px;
+    border-top: 1px solid #e8ebef;
+}
+
+.regularisation-annuler,
+.regularisation-confirmer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 11px 16px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.regularisation-annuler {
+    background: #f1f3f6;
+    color: #44546a;
+    border: none;
+}
+
+.regularisation-confirmer {
+    background: #f07824;
+    color: white;
+    border: none;
+}
+
+.regularisation-confirmer:hover {
+    background: #d96516;
+}
+
+@media (max-width: 600px) {
+    .regularisation-contenu {
+        padding: 18px;
+    }
+
+    .regularisation-actions {
+        flex-direction: column-reverse;
+    }
+
+    .regularisation-actions button {
+        width: 100%;
+    }
+}
+.notification-liste-documents {
+    list-style: none;
+    padding: 0;
+    margin: 15px 0;
+}
+
+.notification-liste-documents li {
+    padding: 12px 15px;
+    margin-bottom: 10px;
+    border-left: 3px solid #e69a32;
+    background: rgba(230, 154, 50, 0.07);
+    border-radius: 5px;
+}
+
+.notification-liste-documents li strong {
+    display: block;
+    margin-bottom: 5px;
+}
+
+.notification-liste-documents li p {
+    margin: 0;
+    line-height: 1.5;
+}

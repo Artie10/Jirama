@@ -17,7 +17,7 @@
     'latitude' => null,
     'longitude' => null,
     'adresse' => null,
-    'centreLat' => -18.8792,   // Antananarivo par défaut : adapte à ta zone
+    'centreLat' => -18.8792, // Antananarivo par défaut : adapte à ta zone
     'centreLng' => 47.5079,
     'zoom' => 6,
 ])
@@ -25,7 +25,8 @@
 @once
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/LocalisationPicker.css') }}">
 @endonce
 
@@ -35,8 +36,8 @@
     $adrVal = old('adresse_localisation', $adresse);
 @endphp
 
-<section class="loc et-carte" id="{{ $id }}"
-         data-centre-lat="{{ $centreLat }}" data-centre-lng="{{ $centreLng }}" data-zoom="{{ $zoom }}">
+<section class="loc et-carte" id="{{ $id }}" data-centre-lat="{{ $centreLat }}"
+    data-centre-lng="{{ $centreLng }}" data-zoom="{{ $zoom }}">
     <header class="et-carte-entete">
         <h2 class="et-carte-titre">
             <span class="material-symbols-outlined et-icone-orange">location_on</span>
@@ -51,19 +52,19 @@
     </button>
 
     <div class="loc-panneau" data-loc-panneau hidden>
-    <div class="loc-recherche">
-        <input type="text" class="loc-champ" data-loc-recherche
-               placeholder="Adresse, lieu, ou coordonnées / lien Google Maps…" autocomplete="off">
-        <button type="button" class="loc-btn" data-loc-chercher>
-            <span class="material-symbols-outlined">search</span> Rechercher
-        </button>
-        <button type="button" class="loc-btn loc-btn--sec" data-loc-gps>
-            <span class="material-symbols-outlined">my_location</span> Ma position
-        </button>
-    </div>
+        <div class="loc-recherche">
+            <input type="text" class="loc-champ" data-loc-recherche
+                placeholder="Adresse, lieu, ou coordonnées / lien Google Maps…" autocomplete="off">
+            <button type="button" class="loc-btn" data-loc-chercher>
+                <span class="material-symbols-outlined">search</span> Rechercher
+            </button>
+            <button type="button" class="loc-btn loc-btn--sec" data-loc-gps>
+                <span class="material-symbols-outlined">my_location</span> Ma position
+            </button>
+        </div>
 
-    <div class="loc-carte" data-loc-carte></div>
-    <p class="loc-aide">Clique sur la carte ou glisse le repère pour placer précisément le site.</p>
+        <div class="loc-carte" data-loc-carte></div>
+        <p class="loc-aide">Clique sur la carte ou glisse le repère pour placer précisément le site.</p>
     </div>{{-- /loc-panneau --}}
 
     <div class="loc-infos">
@@ -82,22 +83,37 @@
     <input type="hidden" name="longitude" data-loc-lng value="{{ $lngVal }}">
     <input type="hidden" name="adresse_localisation" data-loc-adr value="{{ $adrVal }}">
 
-    @error('latitude') <p class="et-erreur">{{ $message }}</p> @enderror
-    @error('longitude') <p class="et-erreur">{{ $message }}</p> @enderror
+    @error('latitude')
+        <p class="et-erreur">{{ $message }}</p>
+    @enderror
+    @error('longitude')
+        <p class="et-erreur">{{ $message }}</p>
+    @enderror
 </section>
 
 @once
     <script>
-        (function () {
+        (function() {
             function init(root) {
-                var $ = function (s) { return root.querySelector(s); };
-                var latIn = $('[data-loc-lat]'), lngIn = $('[data-loc-lng]'), adrIn = $('[data-loc-adr]');
-                var etat = $('[data-loc-etat]'), coord = $('[data-loc-coord]'), adrTxt = $('[data-loc-adresse]');
-                var gmaps = $('[data-loc-gmaps]'), effacer = $('[data-loc-effacer]'), statut = $('[data-loc-statut]');
+                var $ = function(s) {
+                    return root.querySelector(s);
+                };
+                var latIn = $('[data-loc-lat]'),
+                    lngIn = $('[data-loc-lng]'),
+                    adrIn = $('[data-loc-adr]');
+                var etat = $('[data-loc-etat]'),
+                    coord = $('[data-loc-coord]'),
+                    adrTxt = $('[data-loc-adresse]');
+                var gmaps = $('[data-loc-gmaps]'),
+                    effacer = $('[data-loc-effacer]'),
+                    statut = $('[data-loc-statut]');
                 var recherche = $('[data-loc-recherche]');
-                var panneau = $('[data-loc-panneau]'), bouton = $('[data-loc-ajouter]'), boutonTxt = $('[data-loc-ajouter-texte]');
+                var panneau = $('[data-loc-panneau]'),
+                    bouton = $('[data-loc-ajouter]'),
+                    boutonTxt = $('[data-loc-ajouter-texte]');
 
-                var lat = parseFloat(latIn.value), lng = parseFloat(lngIn.value);
+                var lat = parseFloat(latIn.value),
+                    lng = parseFloat(lngIn.value);
                 var existe = !isNaN(lat) && !isNaN(lng);
 
                 var map = L.map($('[data-loc-carte]')).setView(
@@ -133,8 +149,10 @@
                     latIn.value = la;
                     lngIn.value = ln;
                     if (!marker) {
-                        marker = L.marker([la, ln], { draggable: true }).addTo(map);
-                        marker.on('dragend', function () {
+                        marker = L.marker([la, ln], {
+                            draggable: true
+                        }).addTo(map);
+                        marker.on('dragend', function() {
                             var p = marker.getLatLng();
                             placer(p.lat, p.lng, false, true);
                         });
@@ -148,15 +166,21 @@
 
                 function adresseInverse(la, ln) {
                     fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + la + '&lon=' + ln, {
-                        headers: { 'Accept': 'application/json' }
-                    })
-                        .then(function (r) { return r.json(); })
-                        .then(function (d) {
+                            headers: {
+                                'Accept': 'application/json'
+                            }
+                        })
+                        .then(function(r) {
+                            return r.json();
+                        })
+                        .then(function(d) {
                             var a = (d && d.display_name) || '';
                             adrIn.value = a;
                             adrTxt.textContent = a || 'Adresse introuvable pour ce point';
                         })
-                        .catch(function () { adrTxt.textContent = 'Adresse indisponible (hors ligne ?)'; });
+                        .catch(function() {
+                            adrTxt.textContent = 'Adresse indisponible (hors ligne ?)';
+                        });
                 }
 
                 function chercher() {
@@ -172,39 +196,63 @@
                     }
 
                     message('Recherche en cours…');
-                    fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=' + encodeURIComponent(q), {
-                        headers: { 'Accept': 'application/json' }
-                    })
-                        .then(function (r) { return r.json(); })
-                        .then(function (res) {
-                            if (!res.length) { message('Aucun résultat pour cette recherche.', true); return; }
+                    fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=' + encodeURIComponent(
+                        q), {
+                            headers: {
+                                'Accept': 'application/json'
+                            }
+                        })
+                        .then(function(r) {
+                            return r.json();
+                        })
+                        .then(function(res) {
+                            if (!res.length) {
+                                message('Aucun résultat pour cette recherche.', true);
+                                return;
+                            }
                             message('');
                             adrIn.value = res[0].display_name;
                             adrTxt.textContent = res[0].display_name;
                             placer(parseFloat(res[0].lat), parseFloat(res[0].lon), true, false);
                         })
-                        .catch(function () { message('Recherche impossible (connexion ?).', true); });
+                        .catch(function() {
+                            message('Recherche impossible (connexion ?).', true);
+                        });
                 }
 
-                map.on('click', function (e) { placer(e.latlng.lat, e.latlng.lng, false, true); });
+                map.on('click', function(e) {
+                    placer(e.latlng.lat, e.latlng.lng, false, true);
+                });
                 $('[data-loc-chercher]').addEventListener('click', chercher);
-                recherche.addEventListener('keydown', function (e) {
-                    if (e.key === 'Enter') { e.preventDefault(); chercher(); }
+                recherche.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        chercher();
+                    }
                 });
 
-                $('[data-loc-gps]').addEventListener('click', function () {
-                    if (!navigator.geolocation) { message('Géolocalisation non supportée.', true); return; }
+                $('[data-loc-gps]').addEventListener('click', function() {
+                    if (!navigator.geolocation) {
+                        message('Géolocalisation non supportée.', true);
+                        return;
+                    }
                     message('Localisation en cours…');
-                    navigator.geolocation.getCurrentPosition(function (p) {
+                    navigator.geolocation.getCurrentPosition(function(p) {
                         message('');
                         placer(p.coords.latitude, p.coords.longitude, true, true);
-                    }, function () {
+                    }, function() {
                         message('Position refusée ou indisponible.', true);
-                    }, { enableHighAccuracy: true, timeout: 10000 });
+                    }, {
+                        enableHighAccuracy: true,
+                        timeout: 10000
+                    });
                 });
 
-                effacer.addEventListener('click', function () {
-                    if (marker) { map.removeLayer(marker); marker = null; }
+                effacer.addEventListener('click', function() {
+                    if (marker) {
+                        map.removeLayer(marker);
+                        marker = null;
+                    }
                     latIn.value = lngIn.value = adrIn.value = '';
                     coord.textContent = '—';
                     adrTxt.textContent = 'Aucune adresse renseignée';
@@ -216,13 +264,13 @@
                     message('');
                 });
 
-                bouton.addEventListener('click', function () {
+                bouton.addEventListener('click', function() {
                     var ouvrir = panneau.hidden;
                     panneau.hidden = !ouvrir;
                     bouton.setAttribute('aria-expanded', ouvrir ? 'true' : 'false');
                     if (ouvrir) {
                         // La carte était masquée : Leaflet doit recalculer sa taille
-                        setTimeout(function () {
+                        setTimeout(function() {
                             map.invalidateSize();
                             if (marker) map.setView(marker.getLatLng(), map.getZoom());
                         }, 50);
@@ -230,7 +278,9 @@
                 });
 
                 if (existe) placer(lat, lng, false, false);
-                setTimeout(function () { map.invalidateSize(); }, 200);
+                setTimeout(function() {
+                    map.invalidateSize();
+                }, 200);
             }
 
             function demarrer() {
@@ -241,6 +291,7 @@
             } else {
                 demarrer();
             }
-        })();
+        })
+        ();
     </script>
 @endonce

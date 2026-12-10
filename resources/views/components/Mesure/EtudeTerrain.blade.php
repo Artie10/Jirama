@@ -56,7 +56,7 @@
 @endonce
 
 @php
-    // Le formulaire est maintenant connecté au vrai backend
+
     $simulation = false;
 
     $longueurValeur = old('longueur', $longueur ?? '');
@@ -127,16 +127,16 @@
                             <span class="material-symbols-outlined et-icone-orange">straighten</span>
                             Métré Linéaire Terrain
                         </h2>
-                        <span class="et-badge et-badge--gris">Tension {{ $tension }}</span>
+                        <span class="et-badge et-badge--gris">Diamètre {{ $tension }}</span>
                     </header>
 
                     <div class="et-releve">
                         <div class="et-releve-haut">
                             <span class="et-releve-label">
                                 <span class="et-point"></span>
-                                Portée Poteau → Coffret
+                                Distance Source d’eau → Maison
                             </span>
-                            <span class="et-releve-info">Échantillonnage continu</span>
+                            <span class="et-releve-info">Mesure relevée sur le terrain</span>
                         </div>
 
                         <label class="et-sr-only" for="etLongueur">Longueur mesurée en mètres</label>
@@ -160,7 +160,8 @@
                             <div class="et-stats">
                                 <span>Tranchée privée : {{ number_format($distancePrivee, 1, '.', '') }}m</span>
                                 <span>Domaine public : {{ number_format($distancePublique, 1, '.', '') }}m</span>
-                                <span class="et-stat-chute">Chute estimée : {{ number_format($chute, 2, '.', '') }}%
+                                <span class="et-stat-chute">Perte de charge estimée :
+                                    {{ number_format($chute, 2, '.', '') }}%
                                     (&lt; {{ $seuilChute }}%)</span>
                             </div>
                             <div class="et-barre" role="img"
@@ -182,14 +183,14 @@
                     <div class="et-note">
                         <span class="material-symbols-outlined et-note-icone et-note-icone--bleu">check_circle</span>
                         <div>
-                            <p class="et-note-titre">Conformité NFC 14-100 &amp; NF C 15-100</p>
+                            <p class="et-note-titre">Conformité aux normes de distribution d’eau potable</p>
                             <p class="et-note-texte" data-note-long @if ($longueurNum <= $seuilLinky) hidden @endif>
-                                Longueur supérieure à {{ $seuilLinky }}m : le comptage Linky sera positionné en
-                                <strong>limite de propriété</strong> <span class="et-orange">(Coffret CIBE type
-                                    2)</span>.
+                                Longueur supérieure à {{ $seuilLinky }}m : le compteur d’eau sera positionné en
+                                <strong>limite de propriété</strong> <span class="et-orange">(Regard de
+                                    compteur)</span>.
                             </p>
                             <p class="et-note-texte" data-note-court @if ($longueurNum > $seuilLinky) hidden @endif>
-                                Longueur inférieure ou égale à {{ $seuilLinky }}m : positionnement du comptage selon
+                                Longueur inférieure ou égale à {{ $seuilLinky }}m : positionnement du compteur selon
                                 la configuration standard du dossier.
                             </p>
                         </div>
@@ -213,7 +214,7 @@
                         Le tracé de tranchée le plus court emprunte le chemin d’accès privatif cadastré
                         <strong>{{ $parcelle }}</strong> ({{ $proprietaire }}). Une convention de servitude ou
                         accord manuscrit
-                        est requis pour la pose du raccordement en domaine tiers.
+                        est requis pour la pose de la canalisation en domaine tiers.
                     </p>
 
                     <fieldset class="et-servitude">
@@ -253,8 +254,8 @@
                         <p class="et-info-titre">Information pour le demandeur ({{ $demandeur }})</p>
                         <p class="et-info-texte">
                             Les photos et mesures terrain sont automatiquement synchronisées pour la génération du devis
-                            par l’instructeur. Aucun déplacement supplémentaire n’est requis pour la validation
-                            technique.
+                            par l’administration. Aucun déplacement supplémentaire n’est requis pour la validation
+                            technique du branchement d’eau.
                         </p>
                     </div>
                 </aside>

@@ -1143,14 +1143,24 @@
                             sécurisé.</span>
                     </div>
                     <div class="vr-action-buttons">
-                        <button class="vr-btn vr-btn--ghost" id="btn-request-info">
-                            <span class="material-symbols-outlined">announcement</span>
-                            Demander un complément
+                        <button type="button" class="vr-btn vr-btn--danger" id="btn-refuse-dossier">
+                            <span class="material-symbols-outlined">cancel</span>
+                            Refuser la demande
                         </button>
-                        <button class="vr-btn vr-btn--outline">
-                            <span class="material-symbols-outlined">print</span>
-                            Brouillon Devis PDF
-                        </button>
+                        <form action="{{ route('dossier.autoriserModification', $dossier->NumDossier) }}"
+                            method="POST">
+                            @csrf
+
+                            <button type="button" class="vr-btn vr-btn--ghost" id="btn-request-info">
+
+                                <span class="material-symbols-outlined">
+                                    announcement
+                                </span>
+
+                                Mise en attente du demande
+                            </button>
+                        </form>
+
                         <button class="vr-btn vr-btn--primary" id="btn-validate-dossier">
                             <span class="material-symbols-outlined">send_time_extension</span>
                             Valider le dossier et générer le devis estimatif
@@ -1178,5 +1188,206 @@
         <span class="vr-footer__version">v4.8.2-PROD</span>
     </footer>
 </div>
+{{-- FENÊTRE DE DEMANDE DE RÉGULARISATION --}}
+<div class="regularisation-modal" id="modal-regularisation">
 
+    <div class="regularisation-overlay" id="fermer-modal"></div>
+
+    <div class="regularisation-contenu">
+
+        {{-- EN-TÊTE --}}
+        <div class="regularisation-header">
+
+            <div>
+                <span class="regularisation-surtitre">
+                    INSTRUCTION DU DOSSIER
+                </span>
+
+                <h2>Demander des documents rectificatifs</h2>
+
+                <p>
+                    Sélectionnez les documents que le demandeur
+                    doit compléter ou remplacer.
+                </p>
+            </div>
+
+            <button type="button" class="regularisation-fermer" id="btn-fermer-modal">
+                &times;
+            </button>
+
+        </div>
+
+        {{-- FORMULAIRE --}}
+        <form action="{{ route('dossier.autoriserModification', $dossier->NumDossier) }}" method="POST"
+            id="form-regularisation">
+
+            @csrf
+
+            <div class="regularisation-info">
+                <span class="material-symbols-outlined">
+                    info
+                </span>
+
+                Les documents sélectionnés seront les seuls
+                que le client pourra déposer ou remplacer.
+            </div>
+
+            <div class="regularisation-liste">
+
+                {{-- PHOTO IDENTITÉ --}}
+                <label class="regularisation-item">
+                    <input type="checkbox" name="documents_a_modifier[]" value="photo_identite">
+
+                    <span class="material-symbols-outlined">
+                        account_box
+                    </span>
+
+                    <span class="regularisation-description">
+                        <strong>Photo d'identité</strong>
+                        <small>Demander une nouvelle photo d'identité.</small>
+                    </span>
+                </label>
+
+                {{-- JUSTIFICATIF DOMICILE --}}
+                <label class="regularisation-item">
+                    <input type="checkbox" name="documents_a_modifier[]" value="justificatif_domicile">
+
+                    <span class="material-symbols-outlined">
+                        home
+                    </span>
+
+                    <span class="regularisation-description">
+                        <strong>Justificatif de domicile</strong>
+                        <small>Remplacement du justificatif de domicile.</small>
+                    </span>
+                </label>
+
+                {{-- CIN --}}
+                <label class="regularisation-item">
+                    <input type="checkbox" name="documents_a_modifier[]" value="piece_identite">
+
+                    <span class="material-symbols-outlined">
+                        badge
+                    </span>
+
+                    <span class="regularisation-description">
+                        <strong>Copie de la CIN</strong>
+                        <small>Rectification de la pièce d'identité.</small>
+                    </span>
+                </label>
+
+                {{-- DEMANDE SIGNÉE --}}
+                <label class="regularisation-item">
+                    <input type="checkbox" name="documents_a_modifier[]" value="demande_signee">
+
+                    <span class="material-symbols-outlined">
+                        description
+                    </span>
+
+                    <span class="regularisation-description">
+                        <strong>Demande de branchement signée</strong>
+                        <small>Remplacement de la demande signée.</small>
+                    </span>
+                </label>
+
+                {{-- AUTORISATION PASSAGE --}}
+                <label class="regularisation-item">
+                    <input type="checkbox" name="documents_a_modifier[]" value="autorisation_passage">
+
+                    <span class="material-symbols-outlined">
+                        handshake
+                    </span>
+
+                    <span class="regularisation-description">
+                        <strong>Autorisation de passage</strong>
+                        <small>Convention ou autorisation de passage signée.</small>
+                    </span>
+                </label>
+
+                {{-- PHOTOS TERRAIN --}}
+                <label class="regularisation-item">
+                    <input type="checkbox" name="documents_a_modifier[]" value="photos_terrain">
+
+                    <span class="material-symbols-outlined">
+                        photo_camera
+                    </span>
+
+                    <span class="regularisation-description">
+                        <strong>Photos du terrain</strong>
+                        <small>Ajout ou complément des photos du terrain.</small>
+                    </span>
+                </label>
+
+            </div>
+
+            <div class="regularisation-erreur" id="erreur-selection">
+                Veuillez sélectionner au moins un document.
+            </div>
+
+            {{-- ACTIONS --}}
+            <div class="regularisation-actions">
+
+                <button type="button" class="regularisation-annuler" id="btn-annuler-modal">
+                    Annuler
+                </button>
+
+                <button type="submit" class="regularisation-confirmer">
+
+                    <span class="material-symbols-outlined">
+                        send
+                    </span>
+
+                    Confirmer la demande
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+
+        const modal = document.getElementById('modal-regularisation');
+
+        const ouvrir = document.getElementById('btn-request-info');
+        const fermer = document.getElementById('btn-fermer-modal');
+        const annuler = document.getElementById('btn-annuler-modal');
+        const overlay = document.getElementById('fermer-modal');
+
+        const formulaire = document.getElementById('form-regularisation');
+        const erreur = document.getElementById('erreur-selection');
+
+        function ouvrirModal() {
+            modal.classList.add('active');
+        }
+
+        function fermerModal() {
+            modal.classList.remove('active');
+        }
+
+        ouvrir?.addEventListener('click', ouvrirModal);
+
+        fermer?.addEventListener('click', fermerModal);
+        annuler?.addEventListener('click', fermerModal);
+        overlay?.addEventListener('click', fermerModal);
+
+        formulaire?.addEventListener('submit', function(event) {
+
+            const selections = formulaire.querySelectorAll(
+                'input[name="documents_a_modifier[]"]:checked'
+            );
+
+            if (selections.length === 0) {
+                event.preventDefault();
+                erreur.classList.add('active');
+                return;
+            }
+
+            erreur.classList.remove('active');
+        });
+
+    });
+</script>
 <script src="{{ asset('js/dossier-instruction.js') }}" defer></script>

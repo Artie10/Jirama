@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use App\Models\JournalEvenement;
+use Illuminate\Validation\ValidationException;
 class DossierController extends Controller
 {
 
@@ -215,8 +216,53 @@ public function create()
         'mesure' => $mesure,
     ]);
 }
-//MODIFIER DOCUMENT
+// AUTORISER LA RÉGULARISATION DU DOSSIER
+public function autoriserModification(Request $request, $NumDossier)
+{
+    $dossier = Dossier::where('NumDossier', $NumDossier)
+        ->firstOrFail();
 
+    $documentsDisponibles = [
+        'photo_identite',
+        'justificatif_domicile',
+        'piece_identite',
+        'demande_signee',
+        'autorisation_passage',
+        'photos_terrain',
+    ];
+
+    $validated = $request->validate([
+        'documents_a_modifier' => ['required', 'array', 'min:1'],
+        'documents_a_modifier.*' => [
+            'required',
+            'string',
+            Rule::in($documentsDisponibles),
+        ],
+    ]);
+
+    $dossier->documents_a_modifier = array_values(
+        array_unique($validated['documents_a_modifier'])
+    );
+
+    $dossier->modification_autorisee = true;
+    $dossier->statut = 'En attente';
+    $dossier->save();
+
+    JournalEvenement::create([
+        'NumDossier' => $dossier->NumDossier,
+        'type' => 'validation',
+        'titre' => 'Régularisation demandée',
+        'description' => 'Documents à corriger : '
+            . implode(', ', $dossier->documents_a_modifier),
+        'acteur' => 'Administrateur',
+    ]);
+
+    return back()->with(
+        'success',
+        'Les documents à régulariser ont été enregistrés.'
+    );
+}
+//MODIFIER DOCUMENT
 
 public function modifierDocument(Request $request)
 {
@@ -233,10 +279,12 @@ public function modifierDocument(Request $request)
         'type_document' => [
             'required',
             Rule::in([
+                'photo_identite',
+                'justificatif_domicile',
+                'piece_identite',
+                'demande_signee',
                 'autorisation_passage',
                 'photos_terrain',
-                'piece_identite',
-                'justificatif_domicile',
             ]),
         ],
         'fichier' => [
@@ -249,66 +297,115 @@ public function modifierDocument(Request $request)
 
     // 2. Correspondance avec les colonnes de la BD
     $colonnes = [
+        'photo_identite' => 'photo_identite',
+        'justificatif_domicile' => 'residence_img',
+        'piece_identite' => 'cin_document',
+        'demande_signee' => 'Dmd_img',
         'autorisation_passage' => 'autorisation_img',
         'photos_terrain' => 'photos_terrain',
-        'piece_identite' => 'cin_document',
-        'justificatif_domicile' => 'residence_img',
     ];
 
     $type = $validated['type_document'];
     $colonne = $colonnes[$type];
 
-    // 3. Documents qui ne peuvent être déposés qu'une fois
+    // 3. Documents déposables une seule fois
     $depotUnique = [
         'autorisation_passage',
         'photos_terrain',
     ];
 
-    if (
-        in_array($type, $depotUnique)
-        && !empty($client->{$colonne})
-    ) {
-        return back()->withErrors([
-            'fichier' => 'Ce document a déjà été déposé et ne peut pas être remplacé.',
-        ]);
-    }
-
-    // 4. Garder le chemin de l'ancien fichier
-    $ancienFichier = $client->{$colonne};
-
-    // 5. Enregistrer le nouveau fichier
-    $chemin = $request->file('fichier')->store(
-        'dossiers/' . $client->NumDossier,
-        'public'
-    );
+    $chemin = null;
+    $ancienFichier = null;
 
     try {
+
         DB::transaction(function () use (
             $client,
+            $request,
+            $type,
             $colonne,
-            $chemin,
-            $type
+            $depotUnique,
+            &$chemin,
+            &$ancienFichier
         ) {
-            $client->{$colonne} = $chemin;
-            $client->save();
 
-            // Journal de traçabilité
+            // Recharger le dossier et verrouiller sa ligne
+            $dossier = Dossier::where(
+                'NumDossier',
+                $client->NumDossier
+            )->lockForUpdate()->firstOrFail();
+
+            // 4. Vérifier l'autorisation de l'administrateur
+            $documentsAutorises = $dossier->documents_a_modifier ?? [];
+
+            if (!in_array($type, $documentsAutorises)) {
+                throw ValidationException::withMessages([
+                    'fichier' => 'Ce document n’a pas été sélectionné par votre instructeur.',
+                ]);
+            }
+
+            // 5. Vérifier les dépôts uniques
+            if (
+                in_array($type, $depotUnique)
+                && !empty($dossier->{$colonne})
+            ) {
+                throw ValidationException::withMessages([
+                    'fichier' => 'Ce document a déjà été déposé et ne peut pas être remplacé.',
+                ]);
+            }
+
+            // 6. Conserver l'ancien chemin
+            $ancienFichier = $dossier->{$colonne};
+
+            // 7. Enregistrer le nouveau fichier
+            $chemin = $request->file('fichier')->store(
+                'dossiers/' . $dossier->NumDossier,
+                'public'
+            );
+
+            if (!$chemin) {
+                throw new \RuntimeException(
+                    'Impossible d’enregistrer le fichier.'
+                );
+            }
+
+            // 8. Mettre à jour le document
+            $dossier->{$colonne} = $chemin;
+
+            // 9. Retirer uniquement le document déposé
+            $documentsRestants = array_values(array_diff(
+                $documentsAutorises,
+                [$type]
+            ));
+
+            $dossier->documents_a_modifier = $documentsRestants;
+            $dossier->modification_autorisee = !empty($documentsRestants);
+
+            $dossier->save();
+
+            // 10. Journal de traçabilité
             JournalEvenement::create([
-                'NumDossier' => $client->NumDossier,
+                'NumDossier' => $dossier->NumDossier,
                 'type' => 'validation',
-                'titre' => 'Document déposé ou remplacé',
+                'titre' => 'Document rectificatif déposé',
                 'description' =>
-                    'Le client a déposé ou remplacé le document : '
+                    'Le client a déposé le document : '
                     . $type . '. En attente de vérification.',
-                'acteur' => $client->Nom,
+                'acteur' => $dossier->Nom,
             ]);
         });
+
     } catch (\Throwable $e) {
-        Storage::disk('public')->delete($chemin);
+
+        // Supprimer le nouveau fichier si la transaction échoue
+        if ($chemin) {
+            Storage::disk('public')->delete($chemin);
+        }
+
         throw $e;
     }
 
-    // 6. Supprimer l'ancien fichier uniquement après validation
+    // 11. Supprimer l'ancien fichier après validation
     if (
         !in_array($type, $depotUnique)
         && !empty($ancienFichier)
@@ -321,6 +418,7 @@ public function modifierDocument(Request $request)
         ->route('devis')
         ->with('success', 'Votre document a été enregistré avec succès.');
 }
+
 
 
     //TRAITEMENT DOSSIER ADMIN

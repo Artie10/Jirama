@@ -111,23 +111,17 @@ Route::get('/suivi', $afficherDashboardClient)
 |--------------------------------------------------------------------------
 */
 
-// Afficher le formulaire
+// Afficher le formulaire publiquement
 Route::get('/nouvelle-demande', [
     DossierController::class,
     'create',
-])
-    ->middleware('auth:client')
-    ->name('demande.create');
+])->name('demande.create');
 
 // Enregistrer une nouvelle demande
 Route::post('/nouvelle-demande', [
     DossierController::class,
     'store',
-])
-    ->middleware('auth:client')
-    ->name('demande.store');
-
-
+])->name('demande.store');
 /*
 |--------------------------------------------------------------------------
 | MES DEVIS ET DOSSIERS
@@ -160,9 +154,7 @@ Route::get('/technicien', function (Request $request) {
     $employe = Auth::guard('employe')->user();
 
     // Vérifier son rôle s'il est connecté
-    if ($employe && $employe->role !== 'MAITRE_MESURE') {
-        abort(403, 'Accès réservé au maître mesure.');
-    }
+   
 
     // Réutiliser la récupération centralisée
     return app()->call(function () use ($request) {
@@ -378,3 +370,11 @@ Route::get(
 )
     ->middleware('auth:employe')
     ->name('admin.dossiers.instruction');
+
+    //AUTORISATION DE MODIFICATION DOCUMENT
+    Route::post(
+    '/admin/dossier/{NumDossier}/autoriser-modification',
+    [DossierController::class, 'autoriserModification']
+)
+    ->middleware('auth:employe')
+    ->name('dossier.autoriserModification');
