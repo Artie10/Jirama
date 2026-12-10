@@ -233,7 +233,7 @@
                             @if ($devisDisponible)
                                 Le devis de main-d'œuvre est disponible.
                             @else
-                                Le devis sera établi après la réalisation de la mesure terrain.
+                                Le devis sera établi après la validation du demande.
                             @endif
                         </span>
                     </div>

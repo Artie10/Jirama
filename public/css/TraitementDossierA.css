@@ -2030,3 +2030,159 @@ body {
     margin: 0;
     line-height: 1.5;
 }
+/*FENETRE REFUS*/
+
+.modal-refus {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(15, 23, 42, 0.65);
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.modal-refus.active {
+    display: flex;
+}
+
+.modal-refus__contenu {
+    width: 100%;
+    max-width: 560px;
+    background: #fff;
+    border-radius: 14px;
+    padding: 28px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+}
+
+.modal-refus__entete {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+}
+
+.modal-refus__surtitre {
+    font-size: 11px;
+    font-weight: 700;
+    color: #dc2626;
+    letter-spacing: 1px;
+}
+
+.modal-refus__entete h2 {
+    margin: 8px 0 0;
+    font-size: 22px;
+    color: #1e293b;
+}
+
+.modal-refus__fermer {
+    border: none;
+    background: transparent;
+    font-size: 28px;
+    cursor: pointer;
+    color: #64748b;
+}
+
+.modal-refus__description {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 18px 0;
+}
+
+.modal-refus__motifs {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.modal-refus__option {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.modal-refus__option:has(input:checked) {
+    border-color: #dc2626;
+    background: #fef2f2;
+}
+
+.modal-refus__option input {
+    margin-top: 4px;
+    accent-color: #dc2626;
+}
+
+.modal-refus__option span {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.modal-refus__option strong {
+    color: #1e293b;
+    font-size: 14px;
+}
+
+.modal-refus__option small {
+    color: #64748b;
+    line-height: 1.5;
+}
+
+.modal-refus__avertissement {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin-top: 20px;
+    padding: 12px;
+    background: #fff7ed;
+    border-radius: 8px;
+    color: #9a3412;
+}
+
+.modal-refus__avertissement p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.modal-refus__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.modal-refus__annuler {
+    padding: 10px 18px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #fff;
+    cursor: pointer;
+    color: #334155;
+}
+
+.modal-refus__erreur {
+    color: #dc2626;
+    font-size: 13px;
+    margin-top: 12px;
+}
+
+@media (max-width: 550px) {
+    .modal-refus__contenu {
+        padding: 20px;
+    }
+
+    .modal-refus__actions {
+        flex-direction: column-reverse;
+    }
+
+    .modal-refus__actions button {
+        width: 100%;
+    }
+}

@@ -1,7 +1,9 @@
 <?php
 
 namespace App\Http\Controllers;
-
+use App\Mail\DemandeRefuseeMail;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Log;
 use App\Models\Dossier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -262,8 +264,98 @@ public function autoriserModification(Request $request, $NumDossier)
         'Les documents à régulariser ont été enregistrés.'
     );
 }
-//MODIFIER DOCUMENT
 
+public function refuserDemande(Request $request, $NumDossier)
+{
+    $validated = $request->validate([
+        'motif_refus' => [
+            'required',
+            Rule::in([
+                'eloignement_reseau',
+                'capacite_insuffisante',
+            ]),
+        ],
+    ]);
+
+    $motifs = [
+        'eloignement_reseau' =>
+            'Éloignement du réseau de distribution',
+
+        'capacite_insuffisante' =>
+            'Capacité insuffisante du réseau',
+    ];
+
+    $dossier = Dossier::where('NumDossier', $NumDossier)
+        ->firstOrFail();
+
+    // Enregistrer le refus
+    $dossier->motif_refus = $validated['motif_refus'];
+    $dossier->statut = 'Refusé';
+    $dossier->modification_autorisee = false;
+    $dossier->documents_a_modifier = [];
+    $dossier->save();
+
+    // Envoyer l'email au demandeur
+   // Envoyer l'email avant de supprimer le compte
+try {
+    Mail::to($dossier->Mail)->send(
+        new DemandeRefuseeMail(
+            $dossier,
+            $motifs[$validated['motif_refus']]
+        )
+    );
+} catch (\Throwable $e) {
+    Log::error('Erreur email refus : ' . $e->getMessage());
+
+    return redirect()->route('admin.dashboard')
+        ->with('warning', 'Email non envoyé. Le dossier a été conservé.');
+}
+
+// Récupérer les fichiers du dossier
+$fichiers = [
+    $dossier->Dmd_img,
+    $dossier->residence_img,
+    $dossier->autorisation_img,
+    $dossier->photo_identite,
+    $dossier->cin_document,
+    $dossier->photos_terrain,
+];
+
+// Récupérer également les plans des mesures
+$mesures = $dossier->mesures()->get();
+
+foreach ($mesures as $mesure) {
+    if ($mesure->plan_image) {
+        $fichiers[] = $mesure->plan_image;
+    }
+}
+
+// Supprimer les données liées et le compte
+try {
+    DB::transaction(function () use ($dossier) {
+        $dossier->evenements()->delete();
+        $dossier->mesures()->delete();
+        $dossier->delete();
+    });
+
+    // Supprimer les fichiers physiques
+    Storage::disk('public')->delete(
+        array_filter($fichiers)
+    );
+
+    return redirect()->route('admin.dashboard')
+        ->with('success', 'Demande refusée. Email envoyé. Suppression du compte et du dossier achevée avec succès.');
+
+} catch (\Throwable $e) {
+
+    Log::error('Erreur suppression dossier refusé : ' . $e->getMessage());
+
+    return redirect()->route('admin.dashboard')
+        ->with('warning', 'Email envoyé, mais la suppression du compte et du dossier a échoué.');
+}
+}
+
+//MODIFIER DOCUMENT
 public function modifierDocument(Request $request)
 {
     $client = Auth::guard('client')->user();
@@ -425,12 +517,15 @@ public function modifierDocument(Request $request)
 
       public function index(Request $request)
     {
-       $query = dossier::with([
+     $query = Dossier::with([
     'mesures' => function ($query) {
-        $query->orderByDesc('created_at');
+        $query->latest('created_at');
     }
+])
+->whereNotIn('statut', [
+    'Validé',
+    'Refusé',
 ]);
-
         // Recherche par référence, nom ou commune
         if ($request->filled('q')) {
             $recherche = $request->input('q');
@@ -472,3 +567,6 @@ public function modifierDocument(Request $request)
         ]);
     }
 }
+
+
+

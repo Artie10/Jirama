@@ -6,14 +6,23 @@ use Illuminate\Database\Eloquent\Model;
 
 class Devis extends Model
 {
+    protected $table = 'devis';
+
     protected $fillable = [
         'NumDossier',
         'Materiel',
-        'Prix'
+        'Quantite',
+        'Unite',
+        'PrixUnitaire',
+        'Montant',
     ];
-    
-    //relation avec tables dossier
-    public function dossier(){
-        return $this->belongsTo(dossier::class);
+
+    public function dossier()
+    {
+        return $this->belongsTo(
+            Dossier::class,
+            'NumDossier',
+            'NumDossier'
+        );
     }
 }

@@ -10,7 +10,7 @@ use App\Http\Controllers\Auth\ClientAuthController;
 use App\Http\Controllers\DossierController;
 use App\Http\Controllers\AdminAuthController;
 use App\Http\Controllers\EtudeTerrainController;
-
+use App\Http\Controllers\DevisController;
 /*
 |--------------------------------------------------------------------------
 | FONCTION DE RECUPERATION DES DONNEES CLIENT
@@ -154,7 +154,7 @@ Route::get('/technicien', function (Request $request) {
     $employe = Auth::guard('employe')->user();
 
     // Vérifier son rôle s'il est connecté
-   
+
 
     // Réutiliser la récupération centralisée
     return app()->call(function () use ($request) {
@@ -378,3 +378,19 @@ Route::get(
 )
     ->middleware('auth:employe')
     ->name('dossier.autoriserModification');
+
+// REFUS DE MODIFICATION DOCUMENT
+Route::post(
+    '/admin/dossier/{NumDossier}/refuser',
+    [DossierController::class, 'refuserDemande']
+)->middleware('auth:employe')
+ ->name('dossier.refuser');
+
+ //Devis de branchement
+
+
+Route::post(
+    '/admin/dossier/{NumDossier}/valider-devis',
+    [DevisController::class, 'validerEtGenerer']
+)->middleware('auth:employe')
+ ->name('dossier.valider-devis');

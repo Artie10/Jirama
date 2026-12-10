@@ -8,7 +8,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail as MustVerifyEmailContract;
 use Illuminate\Auth\MustVerifyEmail;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-
+use App\Models\Devis;
 use App\Models\Mesure;
 
 class Dossier extends Authenticatable implements MustVerifyEmailContract
@@ -81,6 +81,16 @@ protected $casts = [
 {
     return $this->hasMany(
         \App\Models\JournalEvenement::class,
+        'NumDossier',
+        'NumDossier'
+    );
+}
+
+// Relation : un dossier peut avoir plusieurs devis
+public function devis()
+{
+    return $this->hasMany(
+        Devis::class,
         'NumDossier',
         'NumDossier'
     );

@@ -113,10 +113,24 @@
                     "Votre instructeur demande des photographies complémentaires du terrain afin de poursuivre l'étude technique.",
             ],
         ];
+        $messagesRefus = [
+            'eloignement_reseau' => [
+                'titre' => 'Demande refusée : éloignement du réseau',
+                'message' =>
+                    "Votre demande de branchement a été refusée en raison de l'éloignement de votre habitation par rapport au réseau de distribution.",
+            ],
+
+            'capacite_insuffisante' => [
+                'titre' => 'Demande refusée : capacité insuffisante du réseau',
+                'message' =>
+                    "Votre demande de branchement a été refusée car le réseau de distribution ne dispose pas d'une capacité suffisante pour assurer votre raccordement.",
+            ],
+        ];
 
         $documentsNotification = collect($dossier->documents_a_modifier ?? [])
             ->filter(fn($type) => isset($messagesDocuments[$type]))
             ->values();
+        $notificationRefus = $messagesRefus[$dossier->motif_refus] ?? null;
     @endphp
 
     @if ($dossier->modification_autorisee && $documentsNotification->isNotEmpty())
@@ -179,6 +193,42 @@
 
         </div>
 
+    @endif
+    @if ($dossier->statut === 'Refusé' && $notificationRefus)
+        <div class="notification-prioritaire">
+
+            <div class="notification-icone">
+                !
+            </div>
+
+            <div class="notification-contenu">
+
+                <div class="notification-entete">
+                    <span class="notification-label">
+                        NOTIFICATION DE REFUS DE L'INSTRUCTEUR
+                    </span>
+
+                    <span class="notification-date">
+                        • Demande refusée
+                    </span>
+                </div>
+
+                <h3>
+                    {{ $notificationRefus['titre'] }}
+                </h3>
+
+                <p>
+                    {{ $notificationRefus['message'] }}
+                </p>
+
+                <p>
+                    Numéro de dossier :
+                    <strong>{{ $dossier->NumDossier }}</strong>
+                </p>
+
+            </div>
+
+        </div>
     @endif
 
     {{-- Suivi --}}

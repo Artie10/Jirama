@@ -18,7 +18,44 @@
 @endonce
 
 <div class="vr-dashboard">
+    {{--   @if (session('success'))
+        <div class="vr-alert vr-alert--success">
+            <span class="material-symbols-outlined">check_circle</span>
+            <div>
+                <strong>Opération réussie</strong>
+                <p>{{ session('success') }}</p>
+            </div>
+        </div>
+    @endif
 
+    @if (session('warning'))
+        <div class="vr-alert vr-alert--warning">
+            <span class="material-symbols-outlined">warning</span>
+            <div>
+                <strong>Attention</strong>
+                <p>{{ session('warning') }}</p>
+            </div>
+        </div>
+    @endif
+    @if (session('success'))
+        <div class="vr-alert vr-alert--success">
+            <span class="material-symbols-outlined">check_circle</span>
+            <div>
+                <strong>Suppression achevée</strong>
+                <p>{{ session('success') }}</p>
+            </div>
+        </div>
+    @endif
+
+    @if (session('warning'))
+        <div class="vr-alert vr-alert--warning">
+            <span class="material-symbols-outlined">warning</span>
+            <div>
+                <strong>Attention</strong>
+                <p>{{ session('warning') }}</p>
+            </div>
+        </div>
+    @endif --}}
     {{-- SIDEBAR --}}
     <aside class="vr-sidebar">
 
@@ -27,7 +64,7 @@
                 <div class="vr-brand-mark">V<span>R</span></div>
 
                 <div>
-                    <strong>VoltaRéseau</strong>
+                    <strong>JIRAMA</strong>
                     <small>Poste d'Instruction</small>
                 </div>
             </div>
@@ -231,13 +268,25 @@
                                         </div>
 
 
+                                        @php
+                                            $mesure = $dossier->mesures->first();
+                                        @endphp
+
                                         <div class="vr-power">
 
-                                            <strong>En attente</strong>
+                                            @if ($mesure)
+                                                <strong>Étude réalisée</strong>
 
-                                            <small>
-                                                Longueur à mesurer
-                                            </small>
+                                                <small>
+                                                    Longueur : {{ number_format($mesure->longueur, 2, ',', ' ') }} m
+                                                </small>
+                                            @else
+                                                <strong>En attente</strong>
+
+                                                <small>
+                                                    Longueur à mesurer
+                                                </small>
+                                            @endif
 
                                         </div>
 

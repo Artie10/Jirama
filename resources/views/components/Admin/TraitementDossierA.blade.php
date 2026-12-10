@@ -1147,6 +1147,94 @@
                             <span class="material-symbols-outlined">cancel</span>
                             Refuser la demande
                         </button>
+
+                        {{-- FENÊTRE MODALE DE REFUS --}}
+                        <div class="modal-refus" id="modal-refus-dossier">
+
+                            <div class="modal-refus__contenu">
+
+                                <div class="modal-refus__entete">
+                                    <div>
+                                        <span class="modal-refus__surtitre">TRAITEMENT DU DOSSIER</span>
+                                        <h2>Refuser la demande</h2>
+                                    </div>
+
+                                    <button type="button" class="modal-refus__fermer" id="fermer-modal-refus">
+                                        &times;
+                                    </button>
+                                </div>
+
+                                <p class="modal-refus__description">
+                                    Sélectionnez le motif justifiant le refus de cette demande
+                                    de branchement.
+                                </p>
+
+                                <form action="{{ route('dossier.refuser', $dossier->NumDossier) }}" method="POST">
+
+                                    @csrf
+
+                                    <div class="modal-refus__motifs">
+
+                                        <label class="modal-refus__option">
+                                            <input type="radio" name="motif_refus" value="eloignement_reseau"
+                                                required
+                                                {{ old('motif_refus') === 'eloignement_reseau' ? 'checked' : '' }}>
+
+                                            <span>
+                                                <strong>Éloignement du réseau de distribution</strong>
+                                                <small>
+                                                    Le lieu de branchement est trop éloigné
+                                                    du réseau de distribution existant.
+                                                </small>
+                                            </span>
+                                        </label>
+
+                                        <label class="modal-refus__option">
+                                            <input type="radio" name="motif_refus" value="capacite_insuffisante"
+                                                required
+                                                {{ old('motif_refus') === 'capacite_insuffisante' ? 'checked' : '' }}>
+
+                                            <span>
+                                                <strong>Capacité insuffisante du réseau</strong>
+                                                <small>
+                                                    Le réseau existant ne dispose pas de la
+                                                    capacité nécessaire pour ce branchement.
+                                                </small>
+                                            </span>
+                                        </label>
+
+                                    </div>
+
+                                    @error('motif_refus')
+                                        <p class="modal-refus__erreur">{{ $message }}</p>
+                                    @enderror
+
+                                    <div class="modal-refus__avertissement">
+                                        <span class="material-symbols-outlined">warning</span>
+                                        <p>
+                                            Cette action entraînera le refus définitif
+                                            de la demande et l'envoi d'un email au demandeur.
+                                        </p>
+                                    </div>
+
+                                    <div class="modal-refus__actions">
+
+                                        <button type="button" class="modal-refus__annuler" id="annuler-modal-refus">
+                                            Annuler
+                                        </button>
+
+                                        <button type="submit" class="vr-btn vr-btn--danger">
+                                            <span class="material-symbols-outlined">cancel</span>
+                                            Confirmer le refus
+                                        </button>
+
+                                    </div>
+
+                                </form>
+
+                            </div>
+                        </div>
+
                         <form action="{{ route('dossier.autoriserModification', $dossier->NumDossier) }}"
                             method="POST">
                             @csrf
@@ -1161,10 +1249,15 @@
                             </button>
                         </form>
 
-                        <button class="vr-btn vr-btn--primary" id="btn-validate-dossier">
-                            <span class="material-symbols-outlined">send_time_extension</span>
-                            Valider le dossier et générer le devis estimatif
-                        </button>
+                        <form action="{{ route('dossier.valider-devis', $dossier->NumDossier) }}" method="POST"
+                            onsubmit="return confirm('Confirmer la validation du dossier et la génération du devis ?');">
+                            @csrf
+
+                            <button type="submit" class="vr-btn vr-btn--primary" id="btn-validate-dossier">
+                                <span class="material-symbols-outlined">send_time_extension</span>
+                                Valider le dossier et générer le devis estimatif
+                            </button>
+                        </form>
                     </div>
                 </div>
             </div>
@@ -1184,7 +1277,7 @@
     </main>
 
     <footer class="vr-footer">
-        <span>Plateforme VoltaRéseau • Direction Technique de Distribution • NF C 14-100</span>
+        <span>Plateforme JIRAMA • Direction Technique de Distribution • NF C 14-100</span>
         <span class="vr-footer__version">v4.8.2-PROD</span>
     </footer>
 </div>
@@ -1386,6 +1479,38 @@
             }
 
             erreur.classList.remove('active');
+        });
+
+    });
+
+
+    document.addEventListener('DOMContentLoaded', function() {
+
+        const boutonOuvrir = document.getElementById('btn-refuse-dossier');
+        const modal = document.getElementById('modal-refus-dossier');
+        const boutonFermer = document.getElementById('fermer-modal-refus');
+        const boutonAnnuler = document.getElementById('annuler-modal-refus');
+
+        if (!boutonOuvrir || !modal) return;
+
+        function ouvrirModal() {
+            modal.classList.add('active');
+        }
+
+        function fermerModal() {
+            modal.classList.remove('active');
+        }
+
+        boutonOuvrir.addEventListener('click', ouvrirModal);
+
+        boutonFermer.addEventListener('click', fermerModal);
+
+        boutonAnnuler.addEventListener('click', fermerModal);
+
+        modal.addEventListener('click', function(event) {
+            if (event.target === modal) {
+                fermerModal();
+            }
         });
 
     });
