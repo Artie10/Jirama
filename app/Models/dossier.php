@@ -10,10 +10,10 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\Models\Devis;
 use App\Models\Mesure;
-
+use Illuminate\Auth\Passwords\CanResetPassword;
 class Dossier extends Authenticatable implements MustVerifyEmailContract
 {
-    use HasFactory, MustVerifyEmail, Notifiable;
+    use HasFactory, MustVerifyEmail, Notifiable, CanResetPassword;
 
     protected $table = 'dossiers';
 protected $casts = [
@@ -41,7 +41,10 @@ protected $casts = [
         'password',
         'remember_token',
     ];
-
+public function getEmailForPasswordReset()
+{
+    return $this->Mail;
+}
     protected function casts(): array
     {
         return [

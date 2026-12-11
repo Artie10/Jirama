@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
-
+use App\Http\Controllers\ClientPasswordResetController;
 use App\Http\Controllers\Auth\ClientAuthController;
 use App\Http\Controllers\DossierController;
 use App\Http\Controllers\AdminAuthController;
@@ -134,13 +134,7 @@ Route::get('/client/DevisBranchement', $afficherDevisClient)
 
 
 /*
-|--------------------------------------------------------------------------
-| ESPACE TECHNICIEN TERRAIN
-|--------------------------------------------------------------------------
-|
-| Conservation de ton fonctionnement actuel :
-| le client doit être connecté pour afficher son dashboard.
-|
+ ESPACE TECHNICIEN TERRAIN
 */
 
 Route::get('/technicien', function (Request $request) {
@@ -394,3 +388,26 @@ Route::post(
     [DevisController::class, 'validerEtGenerer']
 )->middleware('auth:employe')
  ->name('dossier.valider-devis');
+
+ //MDP OUBLIE
+
+Route::get(
+    '/client/mot-de-passe-oublie',
+    [ClientPasswordResetController::class, 'formulaireEmail']
+)->name('client.password.request');
+
+Route::post(
+    '/client/mot-de-passe-oublie',
+    [ClientPasswordResetController::class, 'envoyerLien']
+)->name('client.password.email');
+
+// Réinit MDP
+Route::get(
+    '/client/reinitialiser-mot-de-passe/{token}',
+    [ClientPasswordResetController::class, 'formulaireReset']
+)->name('client.password.reset');
+
+Route::post(
+    '/client/reinitialiser-mot-de-passe',
+    [ClientPasswordResetController::class, 'reinitialiser']
+)->name('client.password.update');

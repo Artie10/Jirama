@@ -246,11 +246,11 @@
             <div class="cycle-indicateur">
                 <span class="indicateur-point"></span>
 
-                Étape {{ $etapeActuelle }} sur 5 :
+                Étape {{ $etapeActuelle }} sur 3 :
                 @if ($etapeActuelle === 2)
                     Visite technique en attente
                 @else
-                    Calcul du devis en attente
+                    devis disponible
                 @endif
             </div>
         </div>
@@ -318,23 +318,38 @@
 
 
             {{-- ÉTAPE 3 --}}
-            <div class="cycle-etape {{ $etapeActuelle === 3 ? 'actuelle' : 'avenir' }}">
 
-                <div class="etape-icone">⊖</div>
+            @php
+                $dossierValide = $dossier->statut === 'Validé';
+            @endphp
+
+            <div
+                class="cycle-etape
+    {{ $dossierValide ? 'terminee' : ($etapeActuelle === 3 ? 'actuelle' : 'avenir') }}">
+
+                <div class="etape-icone">
+                    {{ $dossierValide ? '✓' : '⊖' }}
+                </div>
 
                 <div class="etape-ligne">
                     <span>
                         Étape 3
-                        @if ($etapeActuelle === 3)
+                        @if ($dossierValide)
+                            · Terminée
+                        @elseif ($etapeActuelle === 3)
                             · Actuelle
                         @endif
                     </span>
 
-                    <span class="etape-badge {{ $autorisationRequise ? 'alerte' : '' }}">
+                    <span
+                        class="etape-badge
+            {{ $dossierValide ? 'terminee' : ($autorisationRequise ? 'alerte' : '') }}">
 
-                        @if (!$mesureEffectuee)
+                        @if ($dossierValide)
+                            Devis disponible
+                        @elseif (!$mesureEffectuee)
                             À venir
-                        @elseif($autorisationRequise)
+                        @elseif ($autorisationRequise)
                             Attente pièce
                         @else
                             En attente de calcul
@@ -346,11 +361,12 @@
                 <h3>Calcul du Devis (PTF)</h3>
 
                 <p>
-                    @if (!$mesureEffectuee)
+                    @if ($dossierValide)
+                        Votre dossier a été validé et votre devis est disponible.
+                    @elseif (!$mesureEffectuee)
                         Cette étape commencera après la visite technique.
-                    @elseif($autorisationRequise)
-                        Une autorisation de passage sur terrain privé
-                        est requise.
+                    @elseif ($autorisationRequise)
+                        Une autorisation de passage sur terrain privé est requise.
                     @else
                         Votre dossier est en attente de calcul du devis.
                     @endif
@@ -359,8 +375,9 @@
             </div>
 
 
+
             {{-- ÉTAPE 4 --}}
-            <div class="cycle-etape avenir">
+            {{-- <div class="cycle-etape avenir">
 
                 <div class="etape-icone">▤</div>
 
@@ -380,7 +397,7 @@
 
 
             {{-- ÉTAPE 5 --}}
-            <div class="cycle-etape avenir">
+            {{-- <div class="cycle-etape avenir">
 
                 <div class="etape-icone">ϟ</div>
 
@@ -396,7 +413,7 @@
                     du compteur électrique.
                 </p>
 
-            </div>
+            </div> --}}
 
         </div>
     </div>

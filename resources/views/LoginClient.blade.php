@@ -151,7 +151,9 @@
 
             <div class="password-label">
                 <label for="password">Code d'accès sécurisé</label>
-                <a href="#">Code oublié ?</a>
+                <a href="{{ route('client.password.request') }}">
+                    Code oublié ?
+                </a>
             </div>
             <div class="champ">
                 <svg class="champ-icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"

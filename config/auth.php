@@ -27,6 +27,11 @@ return [
     'client' => [
         'driver' => 'session',
         'provider' => 'dossiers',
+
+    'table' => 'password_reset_tokens',
+    'expire' => 15,
+    'throttle' => 60,
+
 ],
     ],
 
@@ -45,7 +50,7 @@ return [
     ],
 
         'dossiers' => [
-    'driver' => 'eloquent',
+    'driver' => 'dossier',
     'model' => App\Models\Dossier::class,
 ],
 
@@ -60,6 +65,12 @@ return [
             'expire' => 60,
             'throttle' => 60,
         ],
+        'clients' => [
+    'provider' => 'dossiers',
+    'table' => 'password_reset_tokens',
+    'expire' => 15,
+    'throttle' => 60,
+],
     ],
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
